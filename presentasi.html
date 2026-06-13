@@ -1,0 +1,918 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+<style>
+    /* VIEWPORT UTAMA */
+    .pres-absolute-viewport {
+        width: 100%;
+        height: 95vh;
+        min-height: 580px;
+        margin: 0 auto;
+        padding: 0;
+        box-sizing: border-box;
+        background: #0F172A;
+        font-family: 'Inter', sans-serif;
+        overflow: hidden;
+        position: relative;
+        border-radius: 12px;
+        box-shadow: 0 20px 50px rgba(0,0,0,0.5);
+    }
+
+    .pres-absolute-viewport * {
+        box-sizing: border-box;
+    }
+
+    /* KANVAS BACKGROUND HIDUP (Sinergi Jaringan) */
+    .bg-living-canvas {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        z-index: 2;
+        pointer-events: none;
+        opacity: 0.6;
+    }
+
+    /* AREA SLIDE UTAMA */
+    .pres-slide-display {
+        width: 100%;
+        height: 100%;
+        position: relative;
+        overflow: hidden;
+        z-index: 3;
+    }
+
+    .pres-frame-slide {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        display: none;
+        flex-direction: column;
+        justify-content: space-between;
+        padding: 40px 60px;
+        color: #FFFFFF;
+        opacity: 0;
+        transform: translateY(20px);
+        transition: opacity 0.5s cubic-bezier(0.25, 1, 0.5, 1), transform 0.5s cubic-bezier(0.25, 1, 0.5, 1);
+    }
+
+    .pres-frame-slide.active {
+        display: flex;
+        opacity: 1;
+        transform: translateY(0);
+        z-index: 5;
+    }
+
+    /* Tema Warna Background */
+    .bg-gradient-blue { background: radial-gradient(circle at top right, #1E40AF 0%, #0F172A 100%); }
+    .bg-gradient-light { background: linear-gradient(135deg, #F8FAFC 0%, #E2E8F0 100%); color: #0F172A; }
+    .bg-gradient-dark { background: linear-gradient(135deg, #0F172A 0%, #1E293B 100%); }
+
+    /* Header Atas */
+    .slide-inner-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        border-bottom: 2px solid rgba(255,255,255,0.1);
+        padding-bottom: 12px;
+        flex-shrink: 0;
+        z-index: 10;
+    }
+    .bg-gradient-light .slide-inner-header { border-bottom: 2px solid rgba(0,0,0,0.1); }
+
+    .header-text-identity {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .brand-icon-marker {
+        color: #FBBF24;
+        font-size: 18px;
+    }
+    .bg-gradient-light .brand-icon-marker { color: #1E40AF; }
+
+    .slide-top-title {
+        font-family: 'Plus Jakarta Sans', sans-serif;
+        font-size: 14px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+    }
+
+    /* BODY KONTEN */
+    .slide-inner-body {
+        flex-grow: 1;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        padding-top: 15px;
+        padding-bottom: 80px;
+        z-index: 10;
+    }
+
+    /* EFEK ANIMASI ELEMEN (MICRO-INTERACTIONS) */
+    .pres-frame-slide.active .animate-fade-up {
+        animation: slideInUp 0.6s cubic-bezier(0.25, 1, 0.5, 1) forwards;
+        opacity: 0;
+    }
+    
+    .pres-frame-slide.active .delay-1 { animation-delay: 0.15s; }
+    .pres-frame-slide.active .delay-2 { animation-delay: 0.3s; }
+    .pres-frame-slide.active .delay-3 { animation-delay: 0.45s; }
+    .pres-frame-slide.active .delay-4 { animation-delay: 0.6s; }
+
+    @keyframes slideInUp {
+        from {
+            opacity: 0;
+            transform: translateY(15px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    /* TYPOGRAPHY */
+    .main-slide-title {
+        font-family: 'Plus Jakarta Sans', sans-serif;
+        font-size: min(3.5vw, 38px); 
+        font-weight: 800;
+        line-height: 1.25;
+        margin: 0 0 15px 0;
+    }
+
+    .main-slide-subtitle {
+        font-size: min(1.4vw, 16px);
+        opacity: 0.85;
+        line-height: 1.6;
+        margin: 0 0 20px 0;
+        max-width: 95%;
+    }
+
+    .materi-title {
+        font-family: 'Plus Jakarta Sans', sans-serif;
+        font-size: min(2.5vw, 28px);
+        font-weight: 800;
+        margin-top: 0;
+        margin-bottom: 5px;
+    }
+    
+    .materi-caption {
+        font-size: 13px;
+        color: #1E40AF;
+        font-weight: 600;
+        margin-bottom: 20px;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+    .bg-gradient-dark .materi-caption { color: #00F2FE; }
+
+    .materi-text {
+        font-size: min(1.3vw, 15px);
+        line-height: 1.6;
+        margin-bottom: 15px;
+        display: flex;
+        align-items: flex-start;
+        gap: 12px;
+    }
+    
+    .materi-text i {
+        margin-top: 4px;
+        font-size: 16px;
+        flex-shrink: 0;
+    }
+
+    /* BOX ANGGOTA KELOMPOK (2 KOLOM) */
+    .cover-members-box {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 10px 25px;
+        margin-bottom: 20px;
+        max-width: 750px;
+        width: 100%;
+    }
+    
+    .member-item {
+        font-size: 13.5px;
+        color: #E2E8F0;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        white-space: nowrap; 
+        transition: transform 0.2s ease;
+    }
+    .member-item:hover {
+        transform: translateX(5px);
+    }
+    .bg-gradient-light .member-item { color: #334155; }
+
+    /* Badge & Meta */
+    .cover-badge {
+        background: rgba(251, 191, 36, 0.15);
+        border: 1px solid #FBBF24;
+        color: #FBBF24;
+        padding: 5px 12px;
+        border-radius: 6px;
+        font-size: 11px;
+        font-weight: 700;
+        text-transform: uppercase;
+        margin-bottom: 15px;
+        display: inline-block;
+    }
+
+    .cover-meta {
+        border-top: 1px solid rgba(255, 255, 255, 0.1);
+        padding-top: 15px;
+        width: 100%;
+        display: flex;
+        gap: 40px;
+        font-size: 13px;
+        color: #94A3B8;
+    }
+
+    /* FLOATING DOCK NAVIGASI MELAYANG */
+    .pres-floating-dock {
+        position: absolute;
+        bottom: 20px;
+        left: 50%;
+        transform: translateX(-50%);
+        background: rgba(15, 23, 42, 0.95);
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+        border: 1px solid rgba(255, 255, 255, 0.15);
+        padding: 6px 16px;
+        border-radius: 100px;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        z-index: 999;
+        box-shadow: 0 10px 30px -5px rgba(0, 0, 0, 0.6);
+    }
+
+    .dock-icon-btn {
+        background: transparent;
+        border: none;
+        width: 38px;
+        height: 38px;
+        border-radius: 50%;
+        color: #94A3B8;
+        font-size: 14px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        transition: all 0.2s ease-in-out;
+        position: relative;
+    }
+
+    .dock-icon-btn::after {
+        content: attr(data-tooltip);
+        position: absolute;
+        bottom: 48px;
+        left: 50%;
+        transform: translateX(-50%) translateY(10px);
+        background: #1E293B;
+        color: #FFFFFF;
+        padding: 5px 10px;
+        border-radius: 4px;
+        font-size: 11px;
+        font-weight: 600;
+        white-space: nowrap;
+        opacity: 0;
+        visibility: hidden;
+        transition: all 0.15s ease;
+        pointer-events: none;
+        box-shadow: 0 4px 6px -1px rgba(0,0,0,0.2);
+    }
+
+    .dock-icon-btn:hover::after {
+        opacity: 1;
+        visibility: visible;
+        transform: translateX(-50%) translateY(0);
+    }
+
+    .dock-icon-btn.active {
+        background: #1E40AF;
+        color: #FFFFFF;
+        box-shadow: 0 0 12px rgba(30, 64, 175, 0.6);
+        transform: scale(1.05);
+    }
+    
+    /* Tombol Spesifik PDF */
+    .dock-icon-btn.btn-pdf-print {
+        background: #EF4444;
+        color: white;
+        margin-left: 4px;
+        border-left: 1px solid rgba(255,255,255,0.2);
+    }
+    .dock-icon-btn.btn-pdf-print:hover {
+        background: #DC2626;
+        box-shadow: 0 0 12px rgba(239, 68, 68, 0.5);
+    }
+
+    /* ========================================================
+       PEMBARUAN BARU: GRID MATRIKS SWOT 2 KOLOM x 2 BARIS
+       ======================================================== */
+    .grid-swot-2x2 { 
+        display: grid; 
+        grid-template-columns: repeat(2, 1fr); 
+        gap: 20px; 
+        margin-top: 5px; 
+    }
+    
+    .card-swot-item { 
+        padding: 22px; 
+        border-radius: 10px; 
+        background: rgba(255,255,255,0.98); 
+        border-top: 5px solid #3B82F6; 
+        color: #0F172A;
+        box-shadow: 0 6px 20px rgba(0,0,0,0.06);
+        transition: transform 0.3s cubic-bezier(0.25, 1, 0.5, 1), box-shadow 0.3s ease;
+    }
+    .card-swot-item:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 15px 30px rgba(0,0,0,0.12);
+    }
+    
+    .card-swot-item h4 {
+        font-family: 'Plus Jakarta Sans', sans-serif;
+        font-size: 15px;
+        font-weight: 700;
+        margin: 0 0 10px 0;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .card-swot-item p {
+        font-size: 13px;
+        line-height: 1.55;
+        margin: 0;
+        color: #334155;
+    }
+
+    .table-simulasi-mini { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 5px; background: rgba(255,255,255,0.95); color: #0F172A; border-radius: 6px; overflow: hidden; box-shadow: 0 4px 15px rgba(0,0,0,0.05); }
+    .table-simulasi-mini th, .table-simulasi-mini td { padding: 10px 12px; text-align: left; border-bottom: 1px solid rgba(0,0,0,0.06); }
+    .table-simulasi-mini th { background: #1E3A8A; color: white; font-weight: 600; text-transform: uppercase; font-size: 11.5px; letter-spacing: 0.5px; }
+    .table-simulasi-mini tbody tr { transition: background 0.2s ease; }
+    .table-simulasi-mini tbody tr:hover { background: rgba(30, 64, 175, 0.04); }
+
+    /* RINCIAN STRATEGI LIST */
+    .pilar-taktik-box {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+    }
+
+    .pilar-taktik-item {
+        background: rgba(255,255,255,0.03);
+        border: 1px solid rgba(255,255,255,0.08);
+        padding: 12px 18px;
+        border-radius: 8px;
+        display: flex;
+        gap: 15px;
+        align-items: flex-start;
+        transition: background 0.2s ease, transform 0.2s ease;
+    }
+    .pilar-taktik-item:hover {
+        background: rgba(255,255,255,0.06);
+        transform: translateX(5px);
+    }
+
+    .pilar-taktik-icon {
+        background: rgba(251, 191, 36, 0.1);
+        color: #FBBF24;
+        width: 32px;
+        height: 32px;
+        border-radius: 6px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+        font-size: 14px;
+    }
+
+    .pilar-taktik-content h4 {
+        margin: 0 0 4px 0;
+        font-size: 14px;
+        color: #FFF;
+        font-weight: 600;
+    }
+
+    .pilar-taktik-content p {
+        margin: 0;
+        font-size: 12.5px;
+        color: #94A3B8;
+        line-height: 1.45;
+    }
+
+    /* FOOTER SLIDE */
+    .slide-inner-footer {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        border-top: 1px solid rgba(255,255,255,0.08);
+        padding-top: 10px;
+        font-size: 11px;
+        color: #64748B;
+        margin-top: auto;
+    }
+    .bg-gradient-light .slide-inner-footer { border-top: 1px solid rgba(0,0,0,0.06); color: #64748B; }
+
+    /* STYLE KHUSUS PRINT PDF */
+    @media print {
+        body { background: white !important; color: black !important; }
+        .pres-absolute-viewport { height: auto !important; min-height: 0 !important; overflow: visible !important; background: white !important; box-shadow: none !important; border-radius: 0 !important; }
+        .bg-living-canvas, .pres-floating-dock { display: none !important; }
+        .pres-frame-slide { position: relative !important; display: flex !important; opacity: 1 !important; transform: none !important; page-break-after: always !important; height: 100vh !important; justify-content: space-between !important; padding: 40px !important; }
+        .bg-gradient-blue, .bg-gradient-dark { background: #0F172A !important; color: white !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+        .bg-gradient-light { background: #F8FAFC !important; color: #0F172A !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+        .card-swot-item, .table-simulasi-mini { background: white !important; color: #0F172A !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    }
+
+    /* MEDIA QUERIES: TAMPILAN HP */
+    @media (max-width: 768px) {
+        .pres-absolute-viewport {
+            height: 98vh;
+            min-height: 600px;
+        }
+
+        .pres-frame-slide {
+            padding: 20px 20px 100px 20px;
+        }
+
+        .slide-top-title { font-size: 11px; }
+        .main-slide-title { font-size: 20px !important; margin-bottom: 8px; }
+        .main-slide-subtitle { font-size: 12px !important; max-width: 100%; margin-bottom: 12px; }
+        .materi-title { font-size: 18px !important; }
+        .materi-caption { font-size: 11px; margin-bottom: 12px; }
+        .materi-text { font-size: 12.5px !important; line-height: 1.45; margin-bottom: 10px; }
+        .cover-members-box { grid-template-columns: 1fr; gap: 6px; margin-bottom: 15px; }
+        .member-item { font-size: 12px; }
+        .cover-meta { flex-direction: column; gap: 4px; font-size: 11px; padding-top: 12px; }
+
+        /* Di HP otomatis ditumpuk 1 kolom ke bawah agar tetap proporsional */
+        .grid-swot-2x2 { grid-template-columns: 1fr; gap: 10px; }
+        .card-swot-item { padding: 12px; }
+        .card-swot-item h4 { font-size: 13px !important; margin-bottom: 4px !important; }
+        .card-swot-item p { font-size: 11.5px !important; }
+
+        .table-simulasi-mini { font-size: 10.5px; }
+        .table-simulasi-mini th, .table-simulasi-mini td { padding: 6px 5px; }
+        
+        .pilar-taktik-item { padding: 10px; gap: 10px; }
+        .pilar-taktik-content h4 { font-size: 13px; }
+        .pilar-taktik-content p { font-size: 11.5px; }
+
+        .pres-floating-dock {
+            width: 96%;
+            padding: 4px 6px;
+            bottom: 12px;
+            gap: 2px;
+            justify-content: space-around;
+        }
+
+        .dock-icon-btn { width: 30px; height: 30px; font-size: 11.5px; }
+        .dock-icon-btn::after { display: none !important; }
+    }
+</style>
+</head>
+<body>
+
+<div class="pres-absolute-viewport">
+    
+    <canvas id="livingBgCanvas" class="bg-living-canvas"></canvas>
+    
+    <div class="pres-slide-display">
+
+        <!-- SLIDE 1: COVER -->
+        <div class="pres-frame-slide bg-gradient-blue active" id="panel-1">
+            <div class="slide-inner-header">
+                <div class="header-text-identity">
+                    <i class="fa-solid fa-graduation-cap brand-icon-marker"></i>
+                    <span class="slide-top-title">STIE Bisnis Indonesia</span>
+                </div>
+            </div>
+            <div class="slide-inner-body">
+                <div>
+                    <div class="cover-badge animate-fade-up"><i class="fa-solid fa-layer-group"></i> Tugas Kelompok 3 — Entrepreneurship</div>
+                    <h1 class="main-slide-title animate-fade-up delay-1" style="color: #FBBF24;">Marketing Strategic &amp; Special Class:<br>Direct Selling &amp; Affiliate Marketing</h1>
+                    <p class="main-slide-subtitle animate-fade-up delay-2"><i class="fa-solid fa-shield-halved" style="color: #00F2FE; margin-right: 6px;"></i> Rekayasa Model Akuisisi Mahasiswa Baru Berbasis Performa Tanpa Risiko Finansial (Zero-Risk System)</p>
+                    
+                    <div class="cover-members-box animate-fade-up delay-3">
+                        <div class="member-item"><i class="fa-solid fa-user-graduate" style="color: #FBBF24;"></i> 1. BAMBANG GUNAWAN</div>
+                        <div class="member-item"><i class="fa-solid fa-user-graduate" style="color: #FBBF24;"></i> 4. ARIF HERIYANTO</div>
+                        <div class="member-item"><i class="fa-solid fa-user-graduate" style="color: #FBBF24;"></i> 2. A NURIWAN</div>
+                        <div class="member-item"><i class="fa-solid fa-user-graduate" style="color: #FBBF24;"></i> 5. JO EDDY</div>
+                        <div class="member-item"><i class="fa-solid fa-user-graduate" style="color: #FBBF24;"></i> 3. LILIS PITRIANIE</div>
+                        <div class="member-item"><i class="fa-solid fa-user-graduate" style="color: #FBBF24;"></i> 6. MARGITO</div>
+                    </div>
+                </div>
+                <div class="cover-meta animate-fade-up delay-4">
+                    <div><i class="fa-solid fa-book-bookmark"></i> Program Studi: <strong style="color: white;">S2 Magister Manajemen</strong></div>
+                    <div><i class="fa-solid fa-user-tie"></i> Dosen Pengampu: <strong style="color: #FBBF24;">Dr. M. Qudrat Nugraha, CPM</strong></div>
+                </div>
+            </div>
+            <div class="slide-inner-footer">
+                <span>STIE BI - Kelompok 3</span>
+                <span>Slide 1 / 8</span>
+            </div>
+        </div>
+
+        <!-- SLIDE 2: SWOT (SUDAH DIUBAH MENJADI MATRIKS 2 KOLOM x 2 BARIS) -->
+        <div class="pres-frame-slide bg-gradient-light" id="panel-2">
+            <div class="slide-inner-header">
+                <div class="header-text-identity">
+                    <i class="fa-solid fa-chart-bar brand-icon-marker"></i>
+                    <span class="slide-top-title">Analisis Situasi Terpadu</span>
+                </div>
+            </div>
+            <div class="slide-inner-body">
+                <h2 class="materi-title animate-fade-up">Analisis Situasi Terpadu</h2>
+                <div class="materi-caption animate-fade-up"><i class="fa-solid fa-table-cells-large"></i> Matriks SWOT STIEBI (SWOT Analysis)</div>
+                
+                <div class="grid-swot-2x2">
+                    <!-- BARIS 1, KOLOM 1 -->
+                    <div class="card-swot-item animate-fade-up delay-1" style="border-top-color: #10B981;">
+                        <h4 style="color: #10B981;"><i class="fa-solid fa-circle-check"></i> STRENGTH (Kekuatan)</h4>
+                        <p>Biaya kompetitif &amp; skema cicilan ringan (1 Juta Umum / 750 Ribu Alumni) yang meringankan calon mahasiswa baru.</p>
+                    </div>
+                    <!-- BARIS 1, KOLOM 2 -->
+                    <div class="card-swot-item animate-fade-up delay-2" style="border-top-color: #EF4444;">
+                        <h4 style="color: #EF4444;"><i class="fa-solid fa-circle-xmark"></i> WEAKNESS (Kelemahan)</h4>
+                        <p>Keterbatasan kuantitas SDM internal marketing untuk canvassing masif di lapangan secara langsung.</p>
+                    </div>
+                    <!-- BARIS 2, KOLOM 1 -->
+                    <div class="card-swot-item animate-fade-up delay-3" style="border-top-color: #3B82F6;">
+                        <h4 style="color: #3B82F6;"><i class="fa-solid fa-lightbulb"></i> OPPORTUNITY (Peluang)</h4>
+                        <p>Mengaktivasi mahasiswa aktif &amp; alumni menjadi ujung tombak afiliasi digital dengan model insentif menarik.</p>
+                    </div>
+                    <!-- BARIS 2, KOLOM 2 -->
+                    <div class="card-swot-item animate-fade-up delay-4" style="border-top-color: #F59E0B;">
+                        <h4 style="color: #F59E0B;"><i class="fa-solid fa-triangle-exclamation"></i> THREATS (Ancaman)</h4>
+                        <p>Agresivitas gimmick potongan harga instan dari kompetitor kampus swasta lain di wilayah sekitar.</p>
+                    </div>
+                </div>
+            </div>
+            <div class="slide-inner-footer">
+                <span>Formulasi SWOT untuk merancang strategi akuisisi mahasiswa baru yang efisien.</span>
+                <span>Slide 2 / 8</span>
+            </div>
+        </div>
+
+        <!-- SLIDE 3: STP -->
+        <div class="pres-frame-slide bg-gradient-light" id="panel-3">
+            <div class="slide-inner-header">
+                <div class="header-text-identity">
+                    <i class="fa-solid fa-sliders brand-icon-marker"></i>
+                    <span class="slide-top-title">Formulasi Strategi Pasar</span>
+                </div>
+            </div>
+            <div class="slide-inner-body">
+                <h2 class="materi-title animate-fade-up">Formulasi Strategi Pasar</h2>
+                <div class="materi-caption animate-fade-up"><i class="fa-solid fa-crosshairs"></i> Kerangka Kerja STP (STP Framework)</div>
+                
+                <p class="materi-text animate-fade-up delay-1">
+                    <i class="fa-solid fa-pie-chart" style="color: #1E3A8A;"></i> 
+                    <span><strong>Segmentation:</strong> Fokus pada kelompok profesional, karyawan aktif, dan lulusan jenjang D3/S1 yang berdomisili di wilayah strategis Jabodetabek.</span>
+                </p>
+                <p class="materi-text animate-fade-up delay-2">
+                    <i class="fa-solid fa-bullseye" style="color: #1E3A8A;"></i> 
+                    <span><strong>Targeting:</strong> Pekerja aktif yang sangat membutuhkan fleksibilitas waktu studi serta program akselerasi sertifikasi &amp; karir manajemen jenjang S2.</span>
+                </p>
+                <p class="materi-text animate-fade-up delay-3">
+                    <i class="fa-solid fa-flag" style="color: #1E3A8A;"></i> 
+                    <span><strong>Positioning:</strong> Membentuk citra kuat STIE BI sebagai institusi unggulan bernilai tinggi dengan visi utama 'Network-Driven Business School'.</span>
+                </p>
+            </div>
+            <div class="slide-inner-footer">
+                <span>Segmentasi tajam memastikan efektivitas konversi aktivitas pemasaran.</span>
+                <span>Slide 3 / 8</span>
+            </div>
+        </div>
+
+        <!-- SLIDE 4: DIRECT SELLING -->
+        <div class="pres-frame-slide bg-gradient-dark" id="panel-4">
+            <div class="slide-inner-header">
+                <div class="header-text-identity">
+                    <i class="fa-solid fa-bullhorn brand-icon-marker"></i>
+                    <span class="slide-top-title">Taktik Eksekusi Lapangan</span>
+                </div>
+            </div>
+            <div class="slide-inner-body">
+                <h2 class="materi-title animate-fade-up" style="color: #FBBF24;">Taktik Eksekusi Lapangan</h2>
+                <div class="materi-caption animate-fade-up"><i class="fa-solid fa-users-rectangle"></i> Pilar 1: Direct Selling</div>
+                
+                <div class="pilar-taktik-box">
+                    <div class="pilar-taktik-item animate-fade-up delay-1">
+                        <div class="pilar-taktik-icon"><i class="fa-solid fa-building"></i></div>
+                        <div class="pilar-taktik-content">
+                            <h4>1. Corporate Roadshow</h4>
+                            <p>Melakukan penetrasi dan negosiasi program kelas kolektif langsung ke manajemen HRD di berbagai kawasan industri utama Jabodetabek.</p>
+                        </div>
+                    </div>
+                    <div class="pilar-taktik-item animate-fade-up delay-2">
+                        <div class="pilar-taktik-icon"><i class="fa-solid fa-address-book"></i></div>
+                        <div class="pilar-taktik-content">
+                            <h4>2. Alumni Canvassing</h4>
+                            <p>Memanfaatkan basis data alumni S1 yang telah memegang posisi supervisor atau manajer sebagai jalur referensi kampus terpercaya.</p>
+                        </div>
+                    </div>
+                    <div class="pilar-taktik-item animate-fade-up delay-3">
+                        <div class="pilar-taktik-icon"><i class="fa-solid fa-comments"></i></div>
+                        <div class="pilar-taktik-content">
+                            <h4>3. Direct Engagement</h4>
+                            <p>Mengedepankan program khusus tatap muka untuk menyederhanakan birokrasi pendaftaran kolektif perusahaan.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="slide-inner-footer">
+                <span>Kolaborasi langsung dengan industri menciptakan pipeline rekrutmen mahasiswa yang stabil.</span>
+                <span>Slide 4 / 8</span>
+            </div>
+        </div>
+
+        <!-- SLIDE 5: AFILIASI -->
+        <div class="pres-frame-slide bg-gradient-dark" id="panel-5">
+            <div class="slide-inner-header">
+                <div class="header-text-identity">
+                    <i class="fa-solid fa-network-wired brand-icon-marker"></i>
+                    <span class="slide-top-title">Taktik Eksponensial Digital</span>
+                </div>
+            </div>
+            <div class="slide-inner-body">
+                <h2 class="materi-title animate-fade-up" style="color: #FBBF24;">Eksponensial Digital</h2>
+                <div class="materi-caption animate-fade-up"><i class="fa-solid fa-share-nodes"></i> Pilar 2: Mesin Afiliasi (Affiliate Engine)</div>
+                <p class="materi-text animate-fade-up" style="color: #94A3B8; margin-top:-5px;">Sistem pemasaran berbasis performa memanfaatkan potensi organik dari seluruh sivitas akademika STIE BI.</p>
+                
+                <div class="pilar-taktik-box">
+                    <div class="pilar-taktik-item animate-fade-up delay-1">
+                        <div class="pilar-taktik-icon" style="color: #00F2FE;"><i class="fa-solid fa-link"></i></div>
+                        <div class="pilar-taktik-content">
+                            <h4>Link Referral &amp; Kupon Digital Unik</h4>
+                            <p>Setiap mahasiswa, alumni, dan staf diberikan kupon digital unik yang dapat dengan mudah disebarkan ke jaringan sosial mereka.</p>
+                        </div>
+                    </div>
+                    <div class="pilar-taktik-item animate-fade-up delay-2">
+                        <div class="pilar-taktik-icon" style="color: #00F2FE;"><i class="fa-solid fa-money-bill-wave"></i></div>
+                        <div class="pilar-taktik-content">
+                            <h4>Insentif Menarik &amp; Transparan</h4>
+                            <p>Komisi pencapaian transparan sebesar Rp500.000 / Mahasiswa Baru yang secara resmi terdaftar di sistem.</p>
+                        </div>
+                    </div>
+                    <div class="pilar-taktik-item animate-fade-up delay-3">
+                        <div class="pilar-taktik-icon" style="color: #00F2FE;"><i class="fa-solid fa-shield-halved"></i></div>
+                        <div class="pilar-taktik-content">
+                            <h4>Sistem Tanpa Risiko (Zero-Risk System)</h4>
+                            <p>Keuangan aman karena pembayaran komisi hanya dicairkan pasca uang kuliah resmi masuk ke sistem kasir kampus.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="slide-inner-footer">
+                <span>Mengubah jejaring sosial menjadi kekuatan pemasaran tak terbatas tanpa risiko finansial.</span>
+                <span>Slide 5 / 8</span>
+            </div>
+        </div>
+
+        <!-- SLIDE 6: KELAYAKAN BISNIS -->
+        <div class="pres-frame-slide bg-gradient-light" id="panel-6">
+            <div class="slide-inner-header">
+                <div class="header-text-identity">
+                    <i class="fa-solid fa-calculator brand-icon-marker"></i>
+                    <span class="slide-top-title">Analisis Kelayakan Bisnis</span>
+                </div>
+            </div>
+            <div class="slide-inner-body">
+                <h2 class="materi-title animate-fade-up">Analisis Kelayakan Bisnis</h2>
+                <div class="materi-caption animate-fade-up"><i class="fa-solid fa-money-bill-trend-up"></i> Simulasi Keuangan (Target 100 Mahasiswa) / Financial Simulation</div>
+                
+                <table class="table-simulasi-mini animate-fade-up delay-1">
+                    <thead>
+                        <tr>
+                            <th><i class="fa-solid fa-list-check"></i> Komponen Analisis</th>
+                            <th><i class="fa-solid fa-calculator"></i> Skema Perhitungan</th>
+                            <th><i class="fa-solid fa-coins"></i> Nilai Finansial</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>Modal Risiko Pemasaran</strong></td>
+                            <td>Operasional Lapangan (Rp5jt) + Komisi Afiliasi (60 Mhs &times; Rp500rb)</td>
+                            <td style="color:#EF4444; font-weight:700;">Rp35.000.000</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Sistem Pendanaan Mandiri</strong></td>
+                            <td>Alokasi bersumber dari Dana Pendaftaran (100 Mhs &times; Rp500rb)</td>
+                            <td style="color:#10B981; font-weight:700;">Beban Kampus = Rp0</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Gross Revenue (2 Tahun)</strong></td>
+                            <td>60 Mhs Jalur Umum + 40 Mhs Jalur Spesial Potongan Alumni</td>
+                            <td style="color:#1E3A8A; font-weight:700;">Rp2.160.000.000</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Efisiensi ROI Finansial</strong></td>
+                            <td>(Net Profit Kontrak Kuliah &sol; Modal Risiko Awal) &times; 100%</td>
+                            <td style="color:#10B981; font-weight:700;">6.071% ROI</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            <div class="slide-inner-footer">
+                <span>Sistem yang self-funding mematikan seluruh risiko finansial dalam ekspansi kampus.</span>
+                <span>Slide 6 / 8</span>
+            </div>
+        </div>
+
+        <!-- SLIDE 7: ROADMAP -->
+        <div class="pres-frame-slide bg-gradient-light" id="panel-7">
+            <div class="slide-inner-header">
+                <div class="header-text-identity">
+                    <i class="fa-solid fa-timeline brand-icon-marker"></i>
+                    <span class="slide-top-title">Cetak Biru Pelaksanaan</span>
+                </div>
+            </div>
+            <div class="slide-inner-body">
+                <h2 class="materi-title animate-fade-up">Cetak Biru Pelaksanaan</h2>
+                <div class="materi-caption animate-fade-up"><i class="fa-solid fa-route"></i> Roadmap Operasional 6 Bulan (Roadmap)</div>
+                
+                <p class="materi-text animate-fade-up delay-1">
+                    <i class="fa-solid fa-calendar-day" style="color: #1E3A8A;"></i> 
+                    <span><strong>Bulan 1: Integrasi &amp; Profiling</strong> — Integrasi pelacakan link komisi di portal kampus &amp; profiling target industri B2B.</span>
+                </p>
+                <p class="materi-text animate-fade-up delay-2">
+                    <i class="fa-solid fa-calendar-plus" style="color: #1E3A8A;"></i> 
+                    <span><strong>Bulan 2-3: Launch &amp; Penetrasi</strong> — Peluncuran program afiliasi digital &amp; kunjungan langsung ke HRD kawasan industri.</span>
+                </p>
+                <p class="materi-text animate-fade-up delay-3">
+                    <i class="fa-solid fa-calendar-check" style="color: #1E3A8A;"></i> 
+                    <span><strong>Bulan 4-5: Escort &amp; Administration</strong> — Pengawalan berkas pendaftaran mahasiswa &amp; manajemen cicilan pembayaran.</span>
+                </p>
+                <p class="materi-text animate-fade-up delay-4">
+                    <i class="fa-solid fa-flag-checkered" style="color: #1E3A8A;"></i> 
+                    <span><strong>Bulan 6: Onboarding &amp; Payout</strong> — Kelas khusus resmi dimulai &amp; pembayaran transparan komisi para mitra.</span>
+                </p>
+            </div>
+            <div class="slide-inner-footer">
+                <span>Eksekusi taktis terjadwal menjamin pencapaian target rekrutmen tepat waktu.</span>
+                <span>Slide 7 / 8</span>
+            </div>
+        </div>
+
+        <!-- SLIDE 8: PENUTUP -->
+        <div class="pres-frame-slide bg-gradient-blue" id="panel-8">
+            <div class="slide-inner-header">
+                <div class="header-text-identity">
+                    <i class="fa-solid fa-flag-checkered brand-icon-marker"></i>
+                    <span class="slide-top-title">Akhir Paparan</span>
+                </div>
+            </div>
+            <div class="slide-inner-body animate-fade-up" style="text-align: center; align-items: center;">
+                <h2 style="color:#00F2FE; font-size: 14px; font-weight:600; letter-spacing: 2px; margin-bottom:5px;"><i class="fa-solid fa-award"></i> KELOMPOK 3</h2>
+                <h1 class="main-slide-title" style="color: #FBBF24; font-size: min(4vw, 42px); margin-bottom: 5px;">TERIMA KASIH</h1>
+                <h3 style="color: #FFFFFF; font-size: 20px; font-weight:600; margin: 5px 0 10px 0;"><i class="fa-solid fa-comments-question"></i> Sesi Tanya Jawab</h3>
+                <p class="main-slide-subtitle" style="font-style: italic; font-size: 14px; opacity: 0.9; margin-bottom: 15px;">
+                    "Mengubah Jaringan Menjadi Kekuatan Pertumbuhan Berkelanjutan"
+                </p>
+                <div style="font-size: 12px; color: #E2E8F0; background: rgba(255,255,255,0.05); padding: 10px 20px; border-radius: 8px; border:1px solid rgba(255,255,255,0.1); max-width: 650px; line-height: 1.6;">
+                    <strong><i class="fa-solid fa-users"></i> Penyaji:</strong> Bambang G, Arif H, A Nuriwan, Jo Eddy, Lilis P, Margito <br>
+                    Diskusi, Kritik &amp; Masukan Sangat Kami Harapkan. Terima Kasih.
+                </div>
+            </div>
+            <div class="slide-inner-footer">
+                <span>Dosen Pengampu: Dr. M. Qudrat Nugraha, CPM</span>
+                <span>Slide 8 / 8</span>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- FLOATING DOCK NAVIGASI MELAYANG -->
+    <div class="pres-floating-dock">
+        <button class="dock-icon-btn active" data-tooltip="Judul Utama" onclick="jumpTo(1)"><i class="fa-solid fa-window-maximize"></i></button>
+        <button class="dock-icon-btn" data-tooltip="Analisis SWOT" onclick="jumpTo(2)"><i class="fa-solid fa-chart-pie"></i></button>
+        <button class="dock-icon-btn" data-tooltip="Strategi STP" onclick="jumpTo(3)"><i class="fa-solid fa-bullseye"></i></button>
+        <button class="dock-icon-btn" data-tooltip="Direct Selling" onclick="jumpTo(4)"><i class="fa-solid fa-users-rectangle"></i></button>
+        <button class="dock-icon-btn" data-tooltip="Affiliate Marketing" onclick="jumpTo(5)"><i class="fa-solid fa-share-nodes"></i></button>
+        <button class="dock-icon-btn" data-tooltip="Simulasi Finansial" onclick="jumpTo(6)"><i class="fa-solid fa-money-bill-trend-up"></i></button>
+        <button class="dock-icon-btn" data-tooltip="Roadmap 6 Bulan" onclick="jumpTo(7)"><i class="fa-solid fa-calendar-check"></i></button>
+        <button class="dock-icon-btn" data-tooltip="Penutup &amp; QnA" onclick="jumpTo(8)"><i class="fa-solid fa-comments"></i></button>
+        <button class="dock-icon-btn btn-pdf-print" data-tooltip="Cetak PDF / Print" onclick="printToPDF()"><i class="fa-solid fa-file-pdf"></i></button>
+    </div>
+
+</div>
+
+<script>
+    // 1. NAVIGASI SLIDE
+    function jumpTo(slideNum) {
+        document.querySelectorAll('.pres-frame-slide').forEach(slide => {
+            slide.classList.remove('active');
+        });
+        document.querySelectorAll('.dock-icon-btn').forEach(btn => {
+            btn.classList.remove('active');
+        });
+        
+        const targetSlide = document.getElementById('panel-' + slideNum);
+        if(targetSlide) { 
+            targetSlide.classList.add('active'); 
+        }
+        
+        const targetBtn = document.querySelectorAll('.dock-icon-btn')[slideNum - 1];
+        if(targetBtn) { targetBtn.classList.add('active'); }
+    }
+
+    // 2. FUNGSI CETAK PDF
+    function printToPDF() {
+        window.print();
+    }
+
+    // 3. ENGINE ANIMASI BACKGROUND (Sinergi Jaringan)
+    window.addEventListener('DOMContentLoaded', () => {
+        const canvas = document.getElementById('livingBgCanvas');
+        const ctx = canvas.getContext('2d');
+        let particlesArray = [];
+        const numberOfParticles = 35;
+
+        function resizeCanvas() {
+            canvas.width = canvas.parentElement.clientWidth;
+            canvas.height = canvas.parentElement.clientHeight;
+        }
+        resizeCanvas();
+        window.addEventListener('resize', resizeCanvas);
+
+        class Particle {
+            constructor() {
+                this.x = Math.random() * canvas.width;
+                this.y = Math.random() * canvas.height;
+                this.size = Math.random() * 2 + 1;
+                this.speedX = (Math.random() * 0.4) - 0.2;
+                this.speedY = (Math.random() * 0.4) - 0.2;
+            }
+            update() {
+                this.x += this.speedX;
+                this.y += this.speedY;
+                if (this.x > canvas.width || this.x < 0) this.speedX = -this.speedX;
+                if (this.y > canvas.height || this.y < 0) this.speedY = -this.speedY;
+            }
+            draw() {
+                ctx.fillStyle = 'rgba(251, 191, 36, 0.4)'; 
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                ctx.fill();
+            }
+        }
+
+        function init() {
+            particlesArray = [];
+            for (let i = 0; i < numberOfParticles; i++) {
+                particlesArray.push(new Particle());
+            }
+        }
+        init();
+
+        function connect() {
+            let maxDistance = 120;
+            for (let a = 0; a < particlesArray.length; a++) {
+                for (let b = a; b < particlesArray.length; b++) {
+                    let dx = particlesArray[a].x - particlesArray[b].x;
+                    let dy = particlesArray[a].y - particlesArray[b].y;
+                    let distance = Math.sqrt(dx * dx + dy * dy);
+
+                    if (distance < maxDistance) {
+                        let opacity = (1 - (distance / maxDistance)) * 0.12;
+                        ctx.strokeStyle = 'rgba(255, 255, 255, ' + opacity + ')';
+                        ctx.lineWidth = 0.6;
+                        ctx.beginPath();
+                        ctx.moveTo(particlesArray[a].x, particlesArray[a].y);
+                        ctx.lineTo(particlesArray[b].x, particlesArray[b].y);
+                        ctx.stroke();
+                    }
+                }
+            }
+        }
+
+        function animate() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            for (let i = 0; i < particlesArray.length; i++) {
+                particlesArray[i].update();
+                particlesArray[i].draw();
+            }
+            connect();
+            requestAnimationFrame(animate);
+        }
+        animate();
+    });
+</script>
+
+</body>
+</html>
